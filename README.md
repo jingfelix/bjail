@@ -284,6 +284,15 @@ bjail --subprocess false python3 -c "import subprocess; subprocess.run(['true'],
 - `/dev` 使用最小设备节点
 - `/proc` 挂载到新的 PID namespace 中
 
+白名单模式下的挂载方式：
+
+- `bjail` 先在自己的 user / mount namespace 里把所有可读路径挂到一个私有 `tmpfs` 下，再让 `bwrap` 把这个 `tmpfs` 整体作为根目录
+- `bwrap` 每挂载一个路径都会重新读取整张挂载表，可读路径很多时耗时按数量的平方增长；改为由 `bjail` 直接挂载后耗时随数量线性增长，也不再受 `bwrap` 参数个数上限的限制
+- 沙箱内看到的目录结构、只读属性与由 `bwrap` 逐条挂载时一致
+- 路径较多时，路径检查会用多个线程并发进行；每个路径只查询一次
+- 需要宿主机上 `/mnt`、`/media`、`/srv`、`/var/empty` 中至少有一个空目录，并且允许非特权用户创建 user namespace；条件不满足或挂载失败时，自动回退到由 `bwrap` 逐条挂载
+- 环境变量 `BJAIL_STAGED_MOUNTS=0` 强制使用逐条挂载；`BJAIL_DEBUG=1` 会打印回退原因
+
 ## 限制
 
 - 当前实现仅面向 Linux
