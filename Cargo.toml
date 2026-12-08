@@ -1,6 +1,6 @@
 [package]
 name = "bjail"
-version = "1.8.1"
+version = "1.9.0"
 edition = "2024"
 description = "A minimal bubblewrap-based sandbox CLI for Linux"
 readme = "README.md"
